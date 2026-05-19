@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Leave Tracker</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f4f4f4;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+h1{
+text-align:center;
+color:#333;
+}
+
+form{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+}
+
+input,select,button{
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+background:#007BFF;
+color:white;
+cursor:pointer;
+border:none;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+table{
+width:100%;
+margin-top:30px;
+border-collapse:collapse;
+}
+
+table,th,td{
+border:1px solid gray;
+}
+
+th,td{
+padding:12px;
+text-align:center;
+}
+
+.deleteBtn{
+background:red;
+padding:8px;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.deleteBtn:hover{
+background:darkred;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Employee Leave Tracker</h1>
+
+<form id="leaveForm">
+
+<input type="text" id="empId" placeholder="Employee ID" required>
+
+<input type="text" id="empName" placeholder="Employee Name" required>
+
+<select id="leaveType" required>
+
+<option value="">Select Leave Type</option>
+<option>Casual</option>
+<option>Sick</option>
+<option>Annual</option>
+
+</select>
+
+<input type="date" id="fromDate" required>
+
+<input type="date" id="toDate" required>
+
+<button type="submit">
+Submit Leave
+</button>
+
+</form>
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Type</th>
+<th>From</th>
+<th>To</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+<tbody id="leaveTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let leaveRequests =
+JSON.parse(localStorage.getItem("leaveData")) || [];
+
+displayData();
+
+document.getElementById("leaveForm")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let leave={
+
+id:document.getElementById("empId").value,
+
+name:document.getElementById("empName").value,
+
+type:document.getElementById("leaveType").value,
+
+from:document.getElementById("fromDate").value,
+
+to:document.getElementById("toDate").value
+
+};
+
+leaveRequests.push(leave);
+
+localStorage.setItem(
+"leaveData",
+JSON.stringify(leaveRequests)
+);
+
+displayData();
+
+document.getElementById("leaveForm").reset();
+
+});
+
+function displayData(){
+
+let table=
+document.getElementById("leaveTable");
+
+table.innerHTML="";
+
+leaveRequests.forEach((leave,index)=>{
+
+table.innerHTML +=`
+
+<tr>
+
+<td>${leave.id}</td>
+
+<td>${leave.name}</td>
+
+<td>${leave.type}</td>
+
+<td>${leave.from}</td>
+
+<td>${leave.to}</td>
+
+<td>
+
+<button class="deleteBtn"
+onclick="deleteLeave(${index})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+function deleteLeave(index){
+
+leaveRequests.splice(index,1);
+
+localStorage.setItem(
+"leaveData",
+JSON.stringify(leaveRequests)
+);
+
+displayData();
+
+}
+
+</script>
+
+</body>
+</html>
